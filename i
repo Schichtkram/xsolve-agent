@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# xSolve Monitoring: Agent einrichten (Agent v0.1.16)
+# xSolve Monitoring: Agent einrichten (Agent v0.1.17)
 #
 # Auf dem Gerät eintippen (Ubuntu, Debian oder Raspberry Pi OS, jeweils 64 Bit, mit Internet):
 #   curl -fsSL https://raw.githubusercontent.com/schichtkram/xsolve-agent/main/i | sudo bash
@@ -12,13 +12,15 @@
 # Alles steckt in einer Funktion, die erst in der letzten Zeile startet: Bricht der Download ab, läuft nichts.
 
 haupt() {
-set -euo pipefail
+set -Eeuo pipefail
 umask 022
+# Nie stumm abbrechen: Jeder unerwartete Fehler nennt Zeile und Befehl
+trap 'printf "\nFEHLER: unerwarteter Abbruch in Zeile %s: %s\nBitte diese Ausgabe an xSolve schicken.\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
-VERSION='v0.1.16'
+VERSION='v0.1.17'
 ENDPUNKT='vpn.monitoring.schichtkram.de:51820'
 SERVER='jL1O+tDPoNHIIDyQMMIkq9lQU0iXohJk9TVdce2/fxs='
-DOWNLOAD="${XSOLVE_AGENT_DOWNLOAD:-https://github.com/schichtkram/xsolve-agent/releases/download/v0.1.16}"
+DOWNLOAD="${XSOLVE_AGENT_DOWNLOAD:-https://github.com/schichtkram/xsolve-agent/releases/download/v0.1.17}"
 
 fehler() { printf '\nFEHLER: %s\n' "$*" >&2; exit 1; }
 schritt() { printf '==> %s\n' "$*"; }
@@ -127,7 +129,10 @@ rm -f /var/lib/xsolve-agent-wartung/update-laeuft.json
 
 schritt "Wartung (Selbstaktualisierung, nächtlicher Neustart bei Bedarf)"
 # Wartungszeit: eine bestehende behalten, sonst zufällig zwischen 02:30 und 04:59 (nicht alle gleichzeitig)
-ZEIT="$(sed -n 's/^WARTUNGSZEIT=\(\([01][0-9]\|2[0-3]\):[0-5][0-9]\)$/\1/p' /etc/xsolve-agent/wartung.conf 2>/dev/null | head -n1)"
+ZEIT=""
+if [ -f /etc/xsolve-agent/wartung.conf ]; then
+  ZEIT="$(sed -n 's/^WARTUNGSZEIT=\(\([01][0-9]\|2[0-3]\):[0-5][0-9]\)$/\1/p' /etc/xsolve-agent/wartung.conf | head -n1 || true)"
+fi
 if [ -z "$ZEIT" ]; then
   m=$((150 + RANDOM % 150))
   ZEIT="$(printf '%02d:%02d' $((m / 60)) $((m % 60)))"
