@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# xSolve Monitoring: Agent einrichten (Agent v0.1.28)
+# xSolve Monitoring: Agent einrichten (Agent v0.1.29)
 #
 # Auf dem Gerät eintippen (Ubuntu, Debian oder Raspberry Pi OS, jeweils 64 Bit, mit Internet):
 #   curl -fsSL https://raw.githubusercontent.com/schichtkram/xsolve-agent/main/i | sudo bash
@@ -17,10 +17,10 @@ umask 022
 # Nie stumm abbrechen: Jeder unerwartete Fehler nennt Zeile und Befehl
 trap 'printf "\nFEHLER: unerwarteter Abbruch in Zeile %s: %s\nBitte diese Ausgabe an xSolve schicken.\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
-VERSION='v0.1.28'
+VERSION='v0.1.29'
 ENDPUNKT='vpn.monitoring.schichtkram.de:51820'
 SERVER='jL1O+tDPoNHIIDyQMMIkq9lQU0iXohJk9TVdce2/fxs='
-DOWNLOAD="${XSOLVE_AGENT_DOWNLOAD:-https://github.com/schichtkram/xsolve-agent/releases/download/v0.1.28}"
+DOWNLOAD="${XSOLVE_AGENT_DOWNLOAD:-https://github.com/schichtkram/xsolve-agent/releases/download/v0.1.29}"
 
 fehler() { printf '\nFEHLER: %s\n' "$*" >&2; exit 1; }
 schritt() { printf '==> %s\n' "$*"; }
